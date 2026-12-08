@@ -1,0 +1,55 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.python-eggs/
+.eggs/
+venv/
+env/
+ENV/
+envlib/
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Django
+*.db
+media/
+staticfiles/
+
+# Flask
+.instance/
+.webassets-cache/
+
+# Scrapy
+.scrapy/
+
+# Sphinx documentation
+docs/_build/
+build/
+source/autodoc
+
+# Pylint
+.pylint.d/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IPython
+ipython_cache/
+
+# systemd
+*.service
+
+# FastAPI / uvicorn
+dist/
+build/
+*.egg-info/
+
+# Environment variables
+.env
+
+# Secrets
+*.pem
+*.key

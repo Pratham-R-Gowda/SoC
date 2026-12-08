@@ -1,0 +1,28 @@
+MODE: mock
+
+# Which adapter class to use per capability (module.class format)
+siem: agent.adapters.mock.siem_mock.SIEMMock
+identity: agent.adapters.mock.identity_mock.IdentityMock
+endpoint: agent.adapters.mock.endpoint_mock.EndpointMock
+intel: agent.adapters.mock.intel_mock.IntelMock
+ticketing: agent.adapters.mock.ticketing_mock.TicketingMock
+alert_source: agent.adapters.mock.alert_source_mock.AlertSourceMock
+
+# Secret environment variable references (not real values!)
+siem_secrets:
+  required_env: ["SPLUNK_TOKEN"]
+
+identity_secrets:
+  required_env: []
+
+endpoint_secrets:
+  required_env: []
+
+intel_secrets:
+  required_env: []
+
+ticketing_secrets:
+  required_env: []
+
+alert_source_secrets:
+  required_env: []

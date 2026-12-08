@@ -1,0 +1,31 @@
+# SOC Investigation Agent - Docker Compose
+# Services: API + optional dependencies
+
+version: "3.8"
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - MODE=mock
+      - LLM_BASE_URL=""
+      - LLM_MODEL=nvidia/nemotron-3.5-lightning
+      - LLM_API_KEY=""
+      - DATABASE_URL=""
+      - SHARED_SECRET=dev_shared_secret
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8000/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+  # Postgres/SIEM can be added here for production mode
+  # redis:
+  #   image: redis:7-alpine
+  #   ports:
+  #     - "6379:6379"

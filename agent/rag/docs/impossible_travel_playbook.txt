@@ -1,0 +1,98 @@
+# Impossible Travel Detection Playbook
+
+## Overview
+This playbook documents the detection and investigation of impossible travel events — scenarios where a user appears to log in from geographically impossible locations within a timeframe that makes physical travel unfeasible.
+
+## Key Concepts
+
+### What Constitutes "Impossible Travel"?
+Impossible travel occurs when:
+1. A user authenticates from Location A at time T1
+2. The same user authenticates from Location B at time T2
+3. The great-circle distance between A and B exceeds what is physically possible given (T2 - T1) and typical travel speeds
+
+### Typical Thresholds
+- **Commercial air travel**: ~900 km/h cruise speed
+- **Maximum plausible travel**: 1,000 km in 1 hour, 500 km in 30 minutes
+- **Custom thresholds** may be configured per organization based on user base geography
+
+### Geographic Considerations
+- Use great-circle (haversine) distance calculation
+- Account for time zone differences (convert all timestamps to UTC before computing)
+- Consider user's typical travel patterns and VPN/proxy usage
+- Flag but do not automatically conclude malicious intent — investigate context
+
+## Detection Algorithm
+
+### Step 1: Collect Authentication Events
+Gather all authentication events for the user within the analysis window (typically 24h).
+
+### Step 2: Group by User
+Process each user independently. Do not cross-reference users.
+
+### Step 3: Sort by Timestamp
+Order events chronologically.
+
+### Step 4: Compute Pairwise Distances
+For each consecutive pair of events (E_i, E_{i+1}):
+1. Extract source IP, timestamp (UTC), and geo location if available
+2. If IP-based geo estimation is available, compute distance
+3. Compute elapsed time in hours: Δt = (t_{i+1} - t_i) / 3600
+4. Compute max plausible distance: D_max = speed_max * Δt
+   - speed_max = organization-configured threshold (default ~900 km/h for commercial aviation)
+5. If great-circle distance > D_max, flag as impossible travel event
+
+### Step 5: Risk Scoring
+Flagged events receive a risk score based on:
+- Distance exceeded beyond threshold
+- Time window duration
+- User's historical travel patterns
+- Number of prior impossible travel flags
+
+## Investigation Procedure
+
+### Initial Assessment (Analyst)
+1. Verify the events are genuine authentications (not system or service accounts)
+2. Check if the user was using VPN, proxy, or known tunneling services
+3. Confirm whether the user reported travel or was in a known transit location
+4. Correlate with other security events (failed logins, privilege changes, data access)
+
+### Deep Dive (Security Team)
+1. Query SIEM for all user events in the window
+2. Check threat intelligence for IP reputation
+3. Examine device fingerprints and client characteristics
+4. Interrogate network logs for anomaly patterns
+5. Assess whether the pattern matches known infrastructure (CDN, load balancers, cloud services)
+
+### Resolution Options
+- **False Positive**: User was traveling, using legitimate VPN, or geolocation was inaccurate
+- **Suspicious**: Pattern suggests credential sharing or compromised account — initiate incident response
+- **Confirmed Malicious**: Unauthorized access confirmed — disable account, reset credentials, notify user, begin forensic analysis
+
+## Example Threshold Table
+
+| Travel Speed | Max Distance in 10 min | Max Distance in 30 min | Max Distance in 1 hour |
+|---|---|---|---|
+| 30 km/h (car) | 5 km | 15 km | 30 km |
+| 900 km/h (air) | 75 km | 225 km | 900 km |
+| 30,000 km/h (orbital) | 500 km | 1500 km | 6000 km |
+
+## API Reference for Analyst Tools
+
+### User Risk Lookup
+```python
+user_risk = get_user_risk(user_id)
+# Returns UserRisk object with score 0-100 and risk factors
+```
+
+### Threat Intel Lookup
+```python
+verdict = lookup_threat_intel(indicator="203.0.113.45", type="ip")
+# Returns IntelVerdict with confidence and tags
+```
+
+### Ticket Creation
+```python
+ticket = create_ticket(case_description="Impossible travel event for user jdoe")
+# Returns Ticket with URL for tracking
+```
